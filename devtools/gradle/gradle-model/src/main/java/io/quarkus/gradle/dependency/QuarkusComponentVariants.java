@@ -168,6 +168,26 @@ public class QuarkusComponentVariants {
     }
 
     /**
+     * Registers the runtime classpath configuration that includes satisfied conditional dependencies for a launch mode.
+     * <p>
+     * It has to be registered before any configuration that extends it, since a configuration may be realized as soon
+     * as it is registered, e.g. when the {@code eclipse} plugin is applied.
+     *
+     * @param project project
+     * @param mode launch mode
+     */
+    static void registerConditionalConfiguration(Project project, LaunchMode mode) {
+        project.getConfigurations().resolvable(
+                getConditionalConfigurationName(mode),
+                config -> {
+                    config.setCanBeConsumed(false);
+                    config.extendsFrom(project.getConfigurations()
+                            .getByName(ApplicationDeploymentClasspathBuilder.getBaseRuntimeConfigName(mode)));
+                    setConditionalAttributes(config, project, mode);
+                });
+    }
+
+    /**
      * Analyzes project configurations and adds the necessary component attributes for a specific launch mode.
      * <p>
      * The variants are registered from a {@code beforeResolve} callback on {@code resolutionRoot}. Attaching the
@@ -183,15 +203,6 @@ public class QuarkusComponentVariants {
             Property<PlatformSpec> platformSpecProperty,
             NamedDomainObjectProvider<Configuration> resolutionRoot) {
         final VariantsConfigurator configurator = new VariantsConfigurator(project, mode, platformSpecProperty);
-
-        project.getConfigurations().resolvable(
-                getConditionalConfigurationName(mode),
-                config -> {
-                    config.setCanBeConsumed(false);
-                    config.extendsFrom(project.getConfigurations()
-                            .getByName(ApplicationDeploymentClasspathBuilder.getBaseRuntimeConfigName(mode)));
-                    setConditionalAttributes(config, project, mode);
-                });
 
         resolutionRoot.configure(configurator::prepareVariantsBeforeResolve);
 

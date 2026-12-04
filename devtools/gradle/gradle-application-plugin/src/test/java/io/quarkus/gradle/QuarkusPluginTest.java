@@ -226,6 +226,22 @@ public class QuarkusPluginTest {
         assertResolvedProductionRuntimeClasspath(testProjectDir);
     }
 
+    /**
+     * The {@code eclipse} plugin realizes every configuration as soon as it is registered, so the plugin must not
+     * look up a configuration from the configuration action of one registered before it.
+     *
+     * @see <a href="https://github.com/quarkusio/quarkus/issues/59070">quarkusio/quarkus#59070</a>
+     */
+    @Test
+    public void shouldApplyWithEclipsePlugin() {
+        Project project = ProjectBuilder.builder().build();
+        project.getPluginManager().apply("java");
+        project.getPluginManager().apply("eclipse");
+        project.getPluginManager().apply(QuarkusPlugin.ID);
+
+        assertTrue(project.getPluginManager().hasPlugin(QuarkusPlugin.ID));
+    }
+
     @Test
     public void analyticsAfterBuild() {
         Project project = ProjectBuilder.builder().build();
