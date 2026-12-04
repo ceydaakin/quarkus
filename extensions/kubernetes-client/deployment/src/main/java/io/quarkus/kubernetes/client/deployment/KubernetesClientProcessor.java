@@ -92,8 +92,8 @@ public class KubernetesClientProcessor {
 
     @BuildStep
     RemovedResourceBuildItem unregisterVertHttpClient() {
-        // Exclude VertxHttpClientFactory in favour of QuarkusHttpClientFactory
-        return new RemovedResourceBuildItem(ArtifactKey.fromString("io.fabric8:kubernetes-httpclient-vertx"),
+        // Exclude Vertx5HttpClientFactory in favour of QuarkusHttpClientFactory
+        return new RemovedResourceBuildItem(ArtifactKey.fromString("io.fabric8:kubernetes-httpclient-vertx-5"),
                 Collections.singleton("META-INF/services/io.fabric8.kubernetes.client.http.HttpClient$Factory"));
     }
 
