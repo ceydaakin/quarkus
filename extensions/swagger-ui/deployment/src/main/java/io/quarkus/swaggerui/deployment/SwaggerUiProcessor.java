@@ -124,8 +124,7 @@ public class SwaggerUiProcessor {
             ThemeHref theme = swaggerUiConfig.theme().orElse(ThemeHref.feeling_blue);
 
             String devUIContextRoot = devContextBuildItem.map(DevContextBuildItem::getDevUIContextRoot).orElse("");
-            byte[] indexHtmlContent = generateIndexHtml(urls, swaggerUiPath, devUIContextRoot,
-                    nonApplicationRootPathBuildItem.getNormalizedHttpRootPath(), swaggerUiConfig,
+            byte[] indexHtmlContent = generateIndexHtml(urls, swaggerUiPath, devUIContextRoot, swaggerUiConfig,
                     launchMode,
                     devServicesLauncherConfig.orElse(null),
                     swaggerUiUrls,
@@ -189,7 +188,6 @@ public class SwaggerUiProcessor {
     }
 
     private byte[] generateIndexHtml(Map<String, String> urls, String swaggerUiPath, String devUIContextRoot,
-            String httpRootPath,
             SwaggerUiConfig swaggerUiConfig, LaunchModeBuildItem launchMode,
             DevServicesLauncherConfigResultBuildItem devServicesLauncherConfigResultBuildItem,
             List<SwaggerUiUrlBuildItem> swaggerUiUrls, boolean managementInterface)
@@ -349,8 +347,9 @@ public class SwaggerUiProcessor {
 
         List<String> plugins = new ArrayList<>(swaggerUiConfig.plugins().orElse(List.of(DEFAULT_SWAGGER_UI_PLUGIN)));
         if (!managementInterface && generatedOpenApiDocuments) {
-            String httpRootFromUi = relativize(swaggerUiPath + "/", httpRootPath);
-            plugins.add(relativeServerPlugin(httpRootFromUi));
+            // The generated OpenAPI paths already include the HTTP root path, so the server is the host root
+            String serverRootFromUi = relativize(swaggerUiPath + "/", "/");
+            plugins.add(relativeServerPlugin(serverRootFromUi));
         }
         options.put(Option.plugins, plugins.toString());
 
@@ -500,7 +499,7 @@ public class SwaggerUiProcessor {
         return segments;
     }
 
-    private static String relativeServerPlugin(String httpRootFromUi) {
+    private static String relativeServerPlugin(String serverRootFromUi) {
         return """
                 function RelativeServerPlugin() {
                     var base = new URL("%s", window.location.href).pathname.replace(/\\/$/, "");
@@ -528,7 +527,7 @@ public class SwaggerUiProcessor {
                         }
                     };
                 }
-                """.formatted(httpRootFromUi);
+                """.formatted(serverRootFromUi);
     }
 
     private static boolean shouldInclude(LaunchModeBuildItem launchMode, SwaggerUiConfig swaggerUiConfig) {

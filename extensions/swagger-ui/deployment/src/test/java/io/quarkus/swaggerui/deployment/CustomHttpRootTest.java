@@ -27,7 +27,8 @@ public class CustomHttpRootTest {
     public void shouldUseCustomConfig() {
         String indexHtml = RestAssured.when().get("/q/swagger-ui/index.html").then().statusCode(200).extract().asString();
         assertResolvedPath(indexHtml, URL_PATTERN, "http://h/prefix/foo/q/swagger-ui/", "/prefix/foo/q/openapi");
-        assertResolvedPath(indexHtml, SERVER_BASE_PATTERN, "http://h/prefix/foo/q/swagger-ui/", "/prefix/foo/");
+        // The generated OpenAPI paths already contain the HTTP root path, so the server must not repeat it
+        assertResolvedPath(indexHtml, SERVER_BASE_PATTERN, "http://h/prefix/foo/q/swagger-ui/", "/prefix/");
     }
 
     private static void assertResolvedPath(String indexHtml, Pattern pattern, String pageUrl, String expectedPath) {
