@@ -804,6 +804,11 @@ public class TestRegistryClientBuilder {
             return this;
         }
 
+        public TestPlatformCatalogMemberBuilder minimumJavaVersion(String minimumJavaVersion) {
+            getProjectProperties().put("minimum-java-version", minimumJavaVersion);
+            return this;
+        }
+
         @SuppressWarnings("unchecked")
         public TestPlatformCatalogMemberBuilder addProjectMavenRepo(String id, String url) {
             Map<String, Object> metadata = extensions.getMetadata();

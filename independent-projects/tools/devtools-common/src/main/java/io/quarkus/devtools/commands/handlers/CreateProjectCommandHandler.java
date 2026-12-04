@@ -33,6 +33,7 @@ import io.quarkus.devtools.project.JavaVersion;
 import io.quarkus.devtools.project.extensions.Extensions;
 import io.quarkus.maven.dependency.ArtifactCoords;
 import io.quarkus.maven.dependency.ArtifactKey;
+import io.quarkus.platform.catalog.processor.CatalogProcessor;
 import io.quarkus.platform.tools.ToolsUtils;
 import io.quarkus.registry.CatalogMergeUtility;
 import io.quarkus.registry.Constants;
@@ -217,7 +218,10 @@ public class CreateProjectCommandHandler implements QuarkusCommandHandler {
                 invocation.log());
         ExtensionCatalog mainCatalog = invocation.getExtensionsCatalog(); // legacy platform initialization
 
-        final String javaVersion = invocation.getStringValue(JAVA_VERSION);
+        // the requested Java version may be lower than what the selected stream supports (e.g. Java 17 for Quarkus 4)
+        final String javaVersion = JavaVersion.raiseToMinimumJavaVersion(invocation.getStringValue(JAVA_VERSION),
+                new JavaVersion(CatalogProcessor.getMinimumJavaVersion(mainCatalog)));
+        invocation.setValue(JAVA_VERSION, javaVersion);
         checkMinimumJavaVersion(javaVersion, extensionsToAdd);
         final List<ExtensionCatalog> extensionOrigins = getExtensionOrigins(mainCatalog, extensionsToAdd);
 

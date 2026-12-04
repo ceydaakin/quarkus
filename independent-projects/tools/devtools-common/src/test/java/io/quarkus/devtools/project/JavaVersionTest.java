@@ -5,6 +5,7 @@ import static io.quarkus.devtools.project.JavaVersion.JAVA_VERSIONS_LTS;
 import static io.quarkus.devtools.project.JavaVersion.computeJavaVersion;
 import static io.quarkus.devtools.project.JavaVersion.determineBestJavaLtsVersion;
 import static io.quarkus.devtools.project.JavaVersion.getCompatibleLTSVersions;
+import static io.quarkus.devtools.project.JavaVersion.raiseToMinimumJavaVersion;
 import static io.quarkus.devtools.project.SourceType.JAVA;
 import static io.quarkus.devtools.project.SourceType.KOTLIN;
 import static org.assertj.core.api.Assertions.assertThat;
@@ -21,8 +22,8 @@ class JavaVersionTest {
     }
 
     @Test
-    public void givenJavaVersion17ShouldReturn21() {
-        assertEquals("21", computeJavaVersion(JAVA, "17"));
+    public void givenJavaVersion17ShouldReturn17() {
+        assertEquals("17", computeJavaVersion(JAVA, "17"));
     }
 
     @Test
@@ -47,11 +48,20 @@ class JavaVersionTest {
 
     @Test
     void shouldProperlyUseMinJavaVersion() {
-        assertThat(getCompatibleLTSVersions(new JavaVersion("17"))).containsExactly(21, 25);
+        assertThat(getCompatibleLTSVersions(new JavaVersion("17"))).containsExactly(17, 21, 25);
         assertThat(getCompatibleLTSVersions(new JavaVersion("21"))).containsExactly(21, 25);
         assertThat(getCompatibleLTSVersions(new JavaVersion("25"))).containsExactly(25);
         assertThat(getCompatibleLTSVersions(new JavaVersion("100"))).isEmpty();
         assertThat(getCompatibleLTSVersions(JavaVersion.NA)).isEqualTo(JAVA_VERSIONS_LTS);
+    }
+
+    @Test
+    void shouldRaiseToMinimumJavaVersion() {
+        assertEquals("17", raiseToMinimumJavaVersion("17", new JavaVersion("17")));
+        assertEquals("21", raiseToMinimumJavaVersion("17", new JavaVersion("21")));
+        assertEquals("25", raiseToMinimumJavaVersion("17", new JavaVersion("22")));
+        assertEquals("25", raiseToMinimumJavaVersion("25", new JavaVersion("21")));
+        assertEquals("17", raiseToMinimumJavaVersion("17", JavaVersion.NA));
     }
 
     @Test
@@ -62,6 +72,8 @@ class JavaVersionTest {
 
     @Test
     public void testDetermineBestLtsVersion() {
+        assertEquals(17, determineBestJavaLtsVersion(17));
+        assertEquals(17, determineBestJavaLtsVersion(18));
         assertEquals(21, determineBestJavaLtsVersion(21));
         assertEquals(21, determineBestJavaLtsVersion(22));
         assertEquals(25, determineBestJavaLtsVersion(25));

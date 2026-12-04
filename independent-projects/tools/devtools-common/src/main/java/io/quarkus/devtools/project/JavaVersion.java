@@ -66,7 +66,7 @@ public final class JavaVersion {
     }
 
     // ordering is important here, so let's keep them ordered
-    public static final SortedSet<Integer> JAVA_VERSIONS_LTS = new TreeSet<>(List.of(21, 25));
+    public static final SortedSet<Integer> JAVA_VERSIONS_LTS = new TreeSet<>(List.of(17, 21, 25));
     public static final int DEFAULT_JAVA_VERSION = 21;
     public static final String DEFAULT_JAVA_VERSION_FOR_EXTENSION = "21";
     public static final int MAX_LTS_SUPPORTED_BY_KOTLIN = 25;
@@ -84,6 +84,24 @@ public final class JavaVersion {
         return JAVA_VERSIONS_LTS.stream()
                 .filter(v -> v >= minimumJavaVersion.getAsInt())
                 .collect(Collectors.toCollection(TreeSet::new));
+    }
+
+    /**
+     * Raises the given Java version to the lowest LTS version compatible with the minimum Java version
+     * if it is lower than that minimum.
+     *
+     * @param javaVersion Java feature version, may be null
+     * @param minimumJavaVersion minimum Java version, for example the one declared by an extension catalog
+     * @return the given Java version if it satisfies the minimum, otherwise the lowest compatible LTS version
+     */
+    public static String raiseToMinimumJavaVersion(String javaVersion, JavaVersion minimumJavaVersion) {
+        if (javaVersion == null || minimumJavaVersion.isEmpty()
+                || Integer.parseInt(javaVersion) >= minimumJavaVersion.getAsInt()) {
+            return javaVersion;
+        }
+        final SortedSet<Integer> compatibleLtsVersions = getCompatibleLTSVersions(minimumJavaVersion);
+        return String.valueOf(compatibleLtsVersions.isEmpty() ? minimumJavaVersion.getAsInt()
+                : compatibleLtsVersions.first());
     }
 
     public static int determineBestJavaLtsVersion(int runtimeVersion) {
